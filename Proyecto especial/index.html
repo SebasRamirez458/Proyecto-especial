@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Ti ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. VARIABLES Y RESET --- */
+        :root {
+            --bg-dark: #0f0f0f;
+            --glass-bg: rgba(20, 20, 20, 0.7); /* Más oscuro para contraste en móvil */
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #ff6b81;
+            --text-main: #ffffff;
+            --text-muted: #dcdde1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden; /* Evita scroll horizontal */
+            -webkit-tap-highlight-color: transparent; /* Quita el flash azul al tocar en Android */
+        }
+
+        /* Canvas de fondo (Partículas) */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        /* --- 2. HERO ANIMADO (El cambio solicitado) --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            /* Fondo animado sutil en lugar de negro plano */
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        /* Si la imagen carga, se pone encima con mezcla, si no, se ve el gradiente animado */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('image_9eff2f.png') center/cover no-repeat;
+            opacity: 0.4; /* Transparencia para dejar ver el efecto de color de fondo */
+            mix-blend-mode: overlay;
+        }
+
+        .hero-content {
+            z-index: 2; /* Para que el texto quede sobre la imagen/fondo */
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem); /* Responsive automático */
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Flechita para indicar "baja" */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .timer-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            margin-top: 15px;
+        }
+
+        /* --- 3. CONTENEDORES Y TARJETAS (Responsive) --- */
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 15px; /* Padding lateral seguro para móvil */
+        }
+
+        .content-section { padding: 60px 0; }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px 20px; /* Menos padding en móvil */
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .glass-card p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ecf0f1;
+        }
+
+        /* GRID DE FOTOS RESPONSIVE */
+        .photo-grid {
+            display: grid;
+            /* En móvil será 1 columna, en PC serán más */
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .photo-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            height: 280px; /* Altura fija para uniformidad */
+            overflow: hidden;
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .caption {
+            padding: 15px;
+            font-size: 0.9rem;
+            color: #dcdde1;
+            font-style: italic;
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* --- 4. SECCIÓN PROPUESTA --- */
+        .proposal-section {
+            padding: 80px 15px;
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-group {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column; /* En móvil, botones uno debajo del otro */
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            height: 120px; /* Espacio para que se mueva el botón */
+        }
+
+        /* En pantallas más grandes, botones lado a lado */
+        @media (min-width: 600px) {
+            .btn-group {
+                flex-direction: row;
+                height: auto;
+            }
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%; /* Botones anchos en móvil para fácil tap */
+            max-width: 300px;
+            transition: transform 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-yes {
+            background: #ff4757;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            z-index: 10;
+        }
+        
+        .btn-yes:active { transform: scale(0.95); }
+
+        .btn-no {
+            background: #2f3542;
+            color: #a4b0be;
+            border: 1px solid #57606f;
+        }
+
+        /* --- 5. ANIMACIONES Y MODAL --- */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            text-align: center;
+            animation: fadeInDown 0.5s;
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Tres Meses...</h1>
+            <p>Y sigues conmigo.</p>
+            
+            <div class="timer-badge">
+                <span id="time-counter">Calculando tiempo...</span>
+            </div>
+        </div>
+        <div class="scroll-indicator">⌄</div>
+    </header>
+
+    <div class="container">
+        <section class="content-section">
+            
+            <div class="glass-card fade-on-scroll">
+                <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 15px; color: var(--primary);">Cuando llegaste</h2>
+                <p>
+                    "Lo hiciste cuando menos me lo esperaba, estaba en un punto de mi vida empezando a tocar la soledad y de 
+                     repente apareciste un jueves de una manera particular. Y sabes que cuando te vi a pesar de esa mentirita tuya 
+                     supe que habia algo especial en ti y agradezgo a la vida por haberte puesto en mi camino y que me dieras la oportunidad 
+                     de estar juntos .
+                    "
+                </p>
+            </div>
+
+            <div class="photo-grid">
+                
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="nosotros.png" alt="Nosotros"></div>
+                    <div class="caption">"Lo feliz que soy contigo."</div>
+                </div>
+
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="lugar.png" alt="Lugar"></div>
+                    <div class="caption">"He conocido tantas cosas a tu lado"</div>
+                </div>
+
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="corazon.png" alt="Corazón"></div>
+                    <div class="caption">"Mi ❤️ es para ti."</div>
+                </div>
+
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="cita.png" alt="Cita"></div>
+                    <div class="caption">"Por más momentos así los dos."</div>
+                </div>
+
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="noche.png" alt="Noche"></div>
+                    <div class="caption">"Vistas perfectas contigo y que nunca voy a olvidar."</div>
+                </div>
+
+                <div class="photo-card fade-on-scroll">
+                    <div class="img-wrapper"><img src="naturaleza.png" alt="Naturaleza"></div>
+                    <div class="caption">"Paz total a tu lado."</div>
+                </div>
+
+            </div>
+
+            <div class="glass-card fade-on-scroll" style="margin-top: 40px;">
+                <p>
+                    "Gracias por estos tres meses llenos de amor, risas y momentos inolvidables. Eres mi persona favorita y cada día a tu lado es un regalo que atesoro profundamente
+                    y soy consiente que una relacion puede ser complicada pero se que entre los dos resolveremos las dificultades que se nos presenten y seguiremos adelante juntitos. 
+            </div>
+
+        </section>
+
+        <section class="proposal-section">
+            <div class="glass-card" style="width: 100%;">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 10px;">Una pregunta...</h2>
+                <h3 style="color: var(--primary); font-size: 1.8rem; margin: 20px 0;">¿Quieres ser mi novio?</h3>
+
+                <div class="btn-group">
+                    <button id="btnYes" class="btn-yes">¡SÍ, CLARO! ❤️</button>
+                    <button id="btnNo" class="btn-no">No sé...</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content glass-card">
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 3rem; color: #ff6b81;">¡SÍ! 🎉</h1>
+            <p style="margin-top: 15px;">TE QUIEROOOOOO</p>
+            <div style="font-size: 3.5rem; margin-top: 20px;">🥰👬💖</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        // 1. FECHA (AJUSTAR AQUÍ)
+        const startDate = new Date();
+        startDate.setMonth(startDate.getMonth() - 3);
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('time-counter').innerText = `${days + 4} días compartiendo juntos ❤️`;
+        }
+        updateTimer();
+
+        // 2. FONDO DE PARTÍCULAS (Optimizado para móvil)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                // Partículas un poco más pequeñas en móvil
+                this.size = Math.random() * (window.innerWidth < 600 ? 1.5 : 2.5);
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * 0.4 - 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 107, 129, 0.4)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Menos partículas en móvil para rendimiento
+        const particleCount = window.innerWidth < 600 ? 40 : 80;
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // 3. SCROLL REVEAL
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        document.querySelectorAll('.fade-on-scroll').forEach((el) => {
+            el.style.opacity = 0;
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.8s ease-out';
+            observer.observe(el);
+        });
+
+        // 4. INTERACCIÓN BOTONES (MÓVIL FRIENDLY)
+        const btnNo = document.getElementById('btnNo');
+        const btnYes = document.getElementById('btnYes');
+        const modal = document.getElementById('successModal');
+
+        // Función para mover el botón
+        function moveButton() {
+            // Límites seguros para que no se salga de la pantalla en móvil
+            const maxWidth = window.innerWidth - btnNo.offsetWidth - 20;
+            const maxHeight = window.innerHeight - btnNo.offsetHeight - 20;
+            
+            const x = Math.max(10, Math.random() * maxWidth);
+            const y = Math.max(10, Math.random() * maxHeight);
+            
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = `${x}px`;
+            btnNo.style.top = `${y}px`;
+            btnNo.style.zIndex = '1000'; // Asegura que quede encima de todo
+        }
+
+        // Eventos para PC (Mouse) y Móvil (Touch)
+        btnNo.addEventListener('mouseover', moveButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Evita que se haga click
+            moveButton();
+        });
+
+        btnYes.addEventListener('click', () => {
+            modal.style.display = 'flex';
+            // Confeti
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff6b81', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff6b81', '#ffffff']
+                });
+
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        });
+
+    </script>
+</body>
+</html>
